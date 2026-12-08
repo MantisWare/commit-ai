@@ -111,8 +111,8 @@ Configure via `~/.commit-ai` or `.env`:
 CMT_AI_PROVIDER=local
 CMT_LOCAL_MODEL_PRESET=qwen-0.5b
 CMT_LOCAL_RUNTIME=auto          # auto | mlx | gguf
-CMT_LOCAL_CLOUD_FALLBACK=true   # fall back to gpt-4o-mini if local fails
-CMT_LOCAL_FALLBACK_MODEL=gpt-4o-mini
+CMT_LOCAL_CLOUD_FALLBACK=true   # fall back to gpt-6.1-terra if local fails
+CMT_LOCAL_FALLBACK_MODEL=gpt-6.1-terra
 ```
 
 While a local model loads, CommitAI shows an animated warmup indicator with the model name (e.g. `Warming up Qwen2.5-0.5B-Instruct (MLX 4-bit)…`).
@@ -178,7 +178,8 @@ cmt check
 
 This command validates your environment and displays:
 
-- **Environment Check**: Git availability, repository status, config files, API key configuration
+- **Environment Check**: Git availability, repository status, config files, API key configuration, and whether `CMT_MODEL` is in the supported catalog
+- **Supported models**: The hosted model ids CommitAI will send, grouped by provider. Full write-up: [docs/supported-models.md](docs/supported-models.md)
 - **Quick Start Guide**: Most commonly used commands and flags
 - **Documentation Links**: Links to full documentation
 
@@ -195,7 +196,8 @@ The check runs automatically after global installation, but you can run it anyti
 │ ✔ Global config    ~/.commit-ai                                                                   │
 │ ! Repo .env        not found (optional)                                                           │
 │ ✔ Provider         openai (default)                                                               │
-│ ✔ Model            gpt-4o-mini                                                                    │
+│ ✔ Model            gpt-6.1-terra                                                                  │
+│ ✔ Supported models gpt-6.1-terra is in the openai catalog                                         │
 │ ✔ API key          set                                                                            │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ ✓ 6/7 checks passed                                                                                │
@@ -216,7 +218,7 @@ CMT_TOKENS_MAX_INPUT=40960  # Maximum input tokens (optional, provider/model spe
 CMT_TOKENS_MAX_OUTPUT=4096  # Maximum output tokens (optional, provider/model specific)
 CMT_DESCRIPTION=false  # Append a brief description of changes (default: false)
 CMT_EMOJI=false  # Enable GitMoji support (default: false)
-CMT_MODEL='gpt-4o-mini'  # AI model (default: 'gpt-4o-mini' for openai)
+CMT_MODEL='gpt-6.1-terra'  # AI model (default: 'gpt-6.1-terra' for openai). See docs/supported-models.md
 CMT_LANGUAGE='en'  # Language preference (default: 'en')
 CMT_MESSAGE_TEMPLATE_PLACEHOLDER='$msg'  # Message template placeholder
 CMT_PROMPT_MODULE='conventional-commit'  # Use 'conventional-commit' or '@commitlint'
@@ -236,7 +238,7 @@ CMT_REVIEW_MIN_SCORE=70  # Minimum code quality score (0-100) required when usin
 Global settings are stored in `~/.commit-ai` and configured with:
 
 ```sh
-cmt config set CMT_MODEL=gpt-4o
+cmt config set CMT_MODEL=gpt-6.2-sol
 ```
 
 Local settings take precedence over global configurations.
@@ -671,12 +673,16 @@ CMT_AI_PROVIDER=openai
 CMT_API_KEY=sk-...  # Get from https://platform.openai.com/api-keys
 ```
 
-**Recommended Models:**
-- `gpt-4o-mini` (default, fastest, cost-effective)
-- `gpt-4o` (most capable)
-- `gpt-3.5-turbo` (budget option)
+**Recommended Models:** See [docs/supported-models.md](docs/supported-models.md), or run `cmt check`.
 
-**Token Limits:** Configure based on your chosen model (see [OpenAI pricing](https://openai.com/pricing))
+- `gpt-6.1-terra` (default, fast commit messages)
+- `gpt-6.2-sol` (stronger everyday coding)
+- `gpt-6.2-astra` (most capable)
+- `gpt-6-luna` (cheapest high-volume model)
+
+`gpt-6.1` is not a model id. `gpt-4o-mini` and `gpt-4o` still answer until 2027-01-14, then they shut down.
+
+**Token Limits:** Configure based on your chosen model (see [OpenAI pricing](https://openai.com/api/pricing))
 
 ---
 
@@ -686,15 +692,16 @@ CMT_API_KEY=sk-...  # Get from https://platform.openai.com/api-keys
 ```env
 CMT_AI_PROVIDER=anthropic
 CMT_API_KEY=sk-ant-...  # Get from https://console.anthropic.com/
-CMT_MODEL=claude-3-5-sonnet-20240620
+CMT_MODEL=claude-sonnet-5-5
 ```
 
 **Available Models:**
-- `claude-3-5-sonnet-20240620` (recommended, balanced performance)
-- `claude-3-opus-20240229` (most capable)
-- `claude-3-haiku-20240307` (fastest, budget-friendly)
+- `claude-sonnet-5-5` (default, balanced)
+- `claude-haiku-5-5` (fastest, lowest cost)
+- `claude-opus-5-5` (long-running coding and knowledge work)
+- `claude-fable-5-2` (hardest reasoning)
 
-**Token Limits:** Claude models support 200K tokens input by default
+**Token Limits:** Current Claude models support a 1M token context window
 
 ---
 
@@ -704,15 +711,15 @@ CMT_MODEL=claude-3-5-sonnet-20240620
 ```env
 CMT_AI_PROVIDER=gemini
 CMT_API_KEY=AIza...  # Get from https://makersuite.google.com/app/apikey
-CMT_MODEL=gemini-1.5-flash
+CMT_MODEL=gemini-4-hydrogen
 ```
 
 **Available Models:**
-- `gemini-1.5-flash` (recommended, fast and cost-effective)
-- `gemini-1.5-pro` (most capable)
-- `gemini-1.0-pro` (stable)
+- `gemini-4-hydrogen` (default, everyday)
+- `gemini-4-neon` (faster frontier model)
+- `gemini-4-carbon` (strongest reasoning)
 
-**Token Limits:** Gemini 1.5 models support up to 1M tokens input
+**Token Limits:** Gemini 4 text models support a 1M token context window
 
 ---
 
@@ -736,16 +743,16 @@ CMT_MODEL=your-deployment-name
 ```env
 CMT_AI_PROVIDER=groq
 CMT_API_KEY=gsk_...  # Get from https://console.groq.com/keys
-CMT_MODEL=llama3-70b-8192
+CMT_MODEL=openai/gpt-oss-20b
 ```
 
 **Available Models:**
-- `llama3-70b-8192` (recommended, no daily token limit)
-- `llama-3.1-70b-versatile` (latest)
-- `llama3-8b-8192` (fastest)
-- `gemma2-9b-it` (Google's Gemma)
+- `openai/gpt-oss-20b` (default, fast)
+- `openai/gpt-oss-120b` (larger open-weight model)
+- `llama-3.3-70b-versatile` (enterprise)
+- `llama-3.1-8b-instant` (enterprise)
 
-**Note:** Groq provides extremely fast inference with generous rate limits
+**Note:** Groq serves these through an OpenAI-compatible chat completions endpoint.
 
 ---
 
@@ -755,13 +762,14 @@ CMT_MODEL=llama3-70b-8192
 ```env
 CMT_AI_PROVIDER=mistral
 CMT_API_KEY=...  # Get from https://console.mistral.ai/
-CMT_MODEL=ministral-8b-latest
+CMT_MODEL=mistral-small-2603
 ```
 
 **Recommended Models:**
-- `ministral-8b-latest` (fast, cost-effective)
-- `mistral-large-latest` (most capable)
-- `codestral-latest` (optimized for code)
+- `mistral-small-2603` (default, Small 4)
+- `mistral-small-latest` (alias of Small 4)
+- `mistral-large-4-0` (most capable, Large 4)
+- `mistral-large-latest` (alias of Large 4)
 
 ---
 
@@ -771,13 +779,14 @@ CMT_MODEL=ministral-8b-latest
 ```env
 CMT_AI_PROVIDER=deepseek
 CMT_API_KEY=...  # Get from https://platform.deepseek.com/
-CMT_MODEL=deepseek-chat
+CMT_MODEL=deepseek-flash
+CMT_API_URL=https://api.deepseek.com
 ```
 
 **Available Models:**
-- `deepseek-chat` (general purpose)
-- `deepseek-coder` (optimized for code)
-- `deepseek-reasoner` (enhanced reasoning)
+- `deepseek-flash` (default, DeepSeek-V4.1-Flash)
+- `deepseek-v4-pro` (larger pro model)
+- `deepseek-v4-flash` (legacy alias routed to Flash)
 
 ---
 
@@ -920,7 +929,7 @@ jobs:
           allowed_branches: 'develop,feature/*'
         env:
           CMT_API_KEY: ${{ secrets.CMT_API_KEY }}
-          CMT_MODEL: gpt-4o-mini
+          CMT_MODEL: gpt-6.1-terra
           CMT_LANGUAGE: en
 ```
 
@@ -953,7 +962,7 @@ jobs:
           require_confirmation: true  # Warn on protected branches
         env:
           CMT_API_KEY: ${{ secrets.CMT_API_KEY }}
-          CMT_MODEL: gpt-4o-mini
+          CMT_MODEL: gpt-6.1-terra
           CMT_LANGUAGE: en
 ```
 
@@ -962,4 +971,4 @@ jobs:
 ## Payment Information
 
 CommitAI uses OpenAI API, and you are responsible for associated costs. 
-By default, it uses `gpt-4o-mini`, which is cost-effective and should not exceed **$0.10 per workday** for typical usage. Upgrading to `gpt-4o` improves quality but increases cost. For local or free options, see Ollama, DeepSeek, or MLX configurations above.
+By default, it uses `gpt-6.1-terra`. A stronger coding model is `gpt-6.2-sol`. Prices are on the provider’s pricing page. For local options, see Ollama, DeepSeek, or MLX configurations above. The full catalog is in [docs/supported-models.md](docs/supported-models.md).

@@ -40,6 +40,7 @@ CommitAI is a CLI tool named `commit-ai` with alias **`cmt`**.
 - `cmt check`
   - Prints a **gradient Commit-AI console banner** + version and runs an environment check (Git availability, config presence, basic config sanity).
   - Includes npm registry version check (warns when an update is available).
+  - Includes a **Supported models** box (hosted catalog from `src/models/supportedModels.ts`; see `docs/supported-models.md`) and warns when `CMT_MODEL` is not in that catalog.
   - Includes a **Quick Start Guide** box with essential commands covering commit generation, PR descriptions, changelog, configuration, and Git hooks.
 - `cmt update`
   - Checks npm for the latest `@mantisware/commit-ai` version and installs it when an update is available.

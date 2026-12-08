@@ -6,6 +6,7 @@ import {
 import { AnthropicEngine } from '../engine/anthropic';
 import { AzureEngine } from '../engine/azure';
 import { AiEngine, AiEngineConfig } from '../engine/Engine';
+import { getDefaultModel } from '../models/supportedModels';
 import { FallbackEngine } from '../engine/fallback';
 import { FlowiseEngine } from '../engine/flowise';
 import { GeminiEngine } from '../engine/gemini';
@@ -144,7 +145,7 @@ const createFallbackEngine = (
   const fallbackProvider =
     config.CMT_LOCAL_FALLBACK_PROVIDER ?? CMT_AI_PROVIDER_ENUM.OPENAI;
   const fallbackModel =
-    config.CMT_LOCAL_FALLBACK_MODEL ?? 'gpt-4o-mini';
+    config.CMT_LOCAL_FALLBACK_MODEL ?? getDefaultModel('openai');
   const fallbackConfig: AiEngineConfig = {
     model: fallbackModel,
     maxTokensOutput: config.CMT_TOKENS_MAX_OUTPUT ?? 512,
@@ -185,7 +186,8 @@ const buildLocalEngine = (
   const localEngine = new LocalEngine(buildEngineConfig(config, onStatus));
 
   if (canUseCloudFallback(config) === true) {
-    const fallbackModel = config.CMT_LOCAL_FALLBACK_MODEL ?? 'gpt-4o-mini';
+    const fallbackModel =
+      config.CMT_LOCAL_FALLBACK_MODEL ?? getDefaultModel('openai');
     return new FallbackEngine(localEngine, createFallbackEngine(config, onStatus), {
       onStatus,
       fallbackModelLabel: fallbackModel

@@ -98,6 +98,67 @@ describe('OpenAiEngine request compatibility', () => {
       top_p: 0.1
     });
     expect(captured?.body.messages).toEqual(messages);
+    expect(captured?.body).not.toHaveProperty('max_completion_tokens');
+  });
+
+  it('sends max_completion_tokens for GPT-6 models and drops sampling when reasoning stays on', async () => {
+    const terra = new OpenAiEngine({
+      apiKey: 'test-key',
+      model: 'gpt-6.1-terra',
+      maxTokensOutput: 100,
+      maxTokensInput: 4096,
+      baseURL
+    });
+
+    await terra.generateCommitMessage(messages);
+
+    expect(captured?.body).toMatchObject({
+      model: 'gpt-6.1-terra',
+      max_completion_tokens: 100,
+      reasoning_effort: 'none',
+      temperature: 0,
+      top_p: 0.1
+    });
+    expect(captured?.body).not.toHaveProperty('max_tokens');
+
+    const sol = new OpenAiEngine({
+      apiKey: 'test-key',
+      model: 'gpt-6.2-sol',
+      maxTokensOutput: 100,
+      maxTokensInput: 4096,
+      baseURL
+    });
+
+    await sol.generateCommitMessage(messages);
+
+    expect(captured?.body).toMatchObject({
+      model: 'gpt-6.2-sol',
+      max_completion_tokens: 100,
+      reasoning_effort: 'low'
+    });
+    expect(captured?.body).not.toHaveProperty('max_tokens');
+    expect(captured?.body).not.toHaveProperty('temperature');
+    expect(captured?.body).not.toHaveProperty('top_p');
+  });
+
+  it('keeps max_tokens for OpenAI-compatible model ids', async () => {
+    const engine = new OpenAiEngine({
+      apiKey: 'test-key',
+      model: 'openai/gpt-oss-20b',
+      maxTokensOutput: 100,
+      maxTokensInput: 4096,
+      baseURL
+    });
+
+    await engine.generateCommitMessage(messages);
+
+    expect(captured?.body).toMatchObject({
+      model: 'openai/gpt-oss-20b',
+      max_tokens: 100,
+      temperature: 0,
+      top_p: 0.1
+    });
+    expect(captured?.body).not.toHaveProperty('max_completion_tokens');
   });
 
   it('constructs with an empty apiKey for keyless endpoints', async () => {

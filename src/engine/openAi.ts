@@ -6,6 +6,61 @@ import { AiEngine, AiEngineConfig } from './Engine';
 
 export interface OpenAiConfig extends AiEngineConfig {}
 
+const NONE_REASONING_MODEL_IDS = [
+  'gpt-6.1-terra',
+  'gpt-6-sol',
+  'gpt-6-luna'
+] as const;
+
+/** GPT-5 and later, and the o-series, reject max_tokens on Chat Completions. */
+export const modelUsesMaxCompletionTokens = (model: string): boolean => {
+  return /^(gpt-[5-9]|gpt-\d{2,}|o\d)/.test(model);
+};
+
+/**
+ * Official GPT-6 guide: Terra, GPT-6 Sol, and Luna accept reasoning_effort "none".
+ * Sampling params are only valid when effort is none. Other GPT-6 models must omit them.
+ */
+export const modelAllowsDisabledReasoning = (model: string): boolean => {
+  return NONE_REASONING_MODEL_IDS.some(
+    (id) => model === id || model.startsWith(`${id}-`)
+  );
+};
+
+export const buildOpenAiChatParams = (
+  model: string,
+  messages: Array<OpenAI.Chat.Completions.ChatCompletionMessageParam>,
+  maxTokensOutput: number
+): OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming => {
+  if (!modelUsesMaxCompletionTokens(model)) {
+    return {
+      model,
+      messages,
+      temperature: 0,
+      top_p: 0.1,
+      max_tokens: maxTokensOutput
+    };
+  }
+
+  if (modelAllowsDisabledReasoning(model)) {
+    return {
+      model,
+      messages,
+      temperature: 0,
+      top_p: 0.1,
+      max_completion_tokens: maxTokensOutput,
+      reasoning_effort: 'none'
+    };
+  }
+
+  return {
+    model,
+    messages,
+    max_completion_tokens: maxTokensOutput,
+    reasoning_effort: 'low'
+  };
+};
+
 export class OpenAiEngine implements AiEngine {
   config: OpenAiConfig;
   client: OpenAI;
@@ -33,13 +88,11 @@ export class OpenAiEngine implements AiEngine {
   public generateCommitMessage = async (
     messages: Array<OpenAI.Chat.Completions.ChatCompletionMessageParam>
   ): Promise<string | null> => {
-    const params = {
-      model: this.config.model,
+    const params = buildOpenAiChatParams(
+      this.config.model,
       messages,
-      temperature: 0,
-      top_p: 0.1,
-      max_tokens: this.config.maxTokensOutput
-    };
+      this.config.maxTokensOutput
+    );
 
     try {
       const REQUEST_TOKENS = messages

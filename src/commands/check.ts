@@ -8,6 +8,10 @@ import { join as pathJoin } from 'path';
 import packageJSON from '../../package.json';
 import { COMMANDS } from './ENUMS';
 import { CMT_AI_PROVIDER_ENUM, getConfig } from './config';
+import {
+  assessConfiguredModel,
+  supportedModelReportLines
+} from '../models/supportedModels';
 import { isDaemonRunning } from '../local/daemon';
 import {
   DEFAULT_LOCAL_PRESET,
@@ -104,6 +108,13 @@ const runCheck = async (): Promise<CheckResult[]> => {
     details: String(model ?? '(default)')
   });
 
+  const modelCatalog = assessConfiguredModel(provider, model);
+  results.push({
+    label: 'Supported models',
+    status: modelCatalog.status,
+    details: modelCatalog.details
+  });
+
   const apiKey = config.CMT_API_KEY;
   results.push({
     label: 'API key',
@@ -193,7 +204,8 @@ export const checkCommand = command(
   {
     name: COMMANDS.check,
     help: {
-      description: 'Validate your CommitAI environment, configuration, and dependencies'
+      description:
+        'Validate your CommitAI environment and list supported models'
     }
   },
   async () => {
@@ -234,6 +246,44 @@ export const checkCommand = command(
       const summaryPadding = ' '.repeat(Math.max(0, boxWidth - summary.replace(/\x1b\[[0-9;]*m/g, '').length - 1));
       console.log(chalk.hex('#2563eb')('│') + ` ${summary}${summaryPadding}` + chalk.hex('#2563eb')('│'));
       console.log(borderBottom);
+      console.log('');
+
+      const modelLines = supportedModelReportLines();
+      const modelBoxTop =
+        chalk.hex('#2563eb')('┌') +
+        chalk.hex('#2563eb')('─'.repeat(boxWidth)) +
+        chalk.hex('#2563eb')('┐');
+      console.log(modelBoxTop);
+      console.log(
+        chalk.hex('#2563eb')('│') +
+          chalk.bold.white(' Supported models'.padEnd(boxWidth)) +
+          chalk.hex('#2563eb')('│')
+      );
+      console.log(
+        chalk.hex('#5b21b6')('├') +
+          chalk.hex('#5b21b6')('─'.repeat(boxWidth)) +
+          chalk.hex('#5b21b6')('┤')
+      );
+
+      for (const modelLine of modelLines) {
+        const painted = modelLine.startsWith(' ')
+          ? chalk.gray(modelLine)
+          : modelLine.startsWith('Catalog')
+            ? chalk.gray(modelLine)
+            : chalk.cyan(modelLine);
+        const line = ` ${painted}`;
+        const strippedLength = line.replace(/\x1b\[[0-9;]*m/g, '').length;
+        const padding = ' '.repeat(Math.max(0, boxWidth - strippedLength));
+        console.log(
+          chalk.hex('#6366f1')('│') + line + padding + chalk.hex('#6366f1')('│')
+        );
+      }
+
+      console.log(
+        chalk.hex('#4f46e5')('└') +
+          chalk.hex('#4f46e5')('─'.repeat(boxWidth)) +
+          chalk.hex('#4f46e5')('┘')
+      );
       console.log('');
 
       // Print usage box

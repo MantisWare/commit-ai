@@ -11,7 +11,7 @@ This is a living checklist of what CommitAI **already supports** and what we may
 ### CLI & UX
 
 - [x] `cmt` default command (generate commit message from staged diff)
-- [x] `cmt check` environment/version check command (prints banner + validates toolchain basics + Quick Start Guide with essential commands incl. full `cmt local` workflow)
+- [x] `cmt check` environment/version check command (prints banner + validates toolchain basics + supported-model catalog + Quick Start Guide with essential commands incl. full `cmt local` workflow)
 - [x] `cmt update` command to check for and install updates (`--check`, `--yes`)
 - [x] `CMT_AUTO_UPDATE` config to auto-install updates when running `cmt`
 - [x] Refresh console banner to match Commit-AI branding (cyan→purple gradient + "AI-Powered Git Commits" + author attribution)
@@ -38,6 +38,8 @@ This is a living checklist of what CommitAI **already supports** and what we may
 > **Auto-updated by Cursor:** Added `cmt update` and `CMT_AUTO_UPDATE` on 2026-06-02.
 
 > **Auto-updated by Cursor:** Expanded `cmt check` Quick Start Guide with all `cmt local` subcommands on 2026-06-09.
+
+> **Auto-updated by Cursor:** `cmt check` lists the hosted model catalog and warns when `CMT_MODEL` is not in it, on 2026-12-08. See `docs/supported-models.md`.
 
 > **Auto-updated by Cursor:** Batch generation uses per-batch timeouts, in-flight status updates, and rate-limit retry logging on 2026-06-02.
 

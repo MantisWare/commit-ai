@@ -9,6 +9,9 @@ import { join as pathJoin, resolve as pathResolve } from 'path';
 import { COMMANDS } from './ENUMS';
 import { TEST_MOCK_TYPES } from '../engine/testAi';
 import { getI18nLocal, i18n } from '../i18n';
+import { getDefaultModel } from '../models/supportedModels';
+
+export { MODEL_LIST } from '../models/supportedModels';
 
 export enum CONFIG_KEYS {
   CMT_API_KEY = 'CMT_API_KEY',
@@ -54,131 +57,6 @@ export enum CONFIG_MODES {
   get = 'get',
   set = 'set'
 }
-
-export const MODEL_LIST = {
-  openai: [
-    'gpt-4o-mini',
-    'gpt-3.5-turbo',
-    'gpt-3.5-turbo-instruct',
-    'gpt-3.5-turbo-0613',
-    'gpt-3.5-turbo-0301',
-    'gpt-3.5-turbo-1106',
-    'gpt-3.5-turbo-0125',
-    'gpt-3.5-turbo-16k',
-    'gpt-3.5-turbo-16k-0613',
-    'gpt-3.5-turbo-16k-0301',
-    'gpt-4',
-    'gpt-4-0314',
-    'gpt-4-0613',
-    'gpt-4-1106-preview',
-    'gpt-4-0125-preview',
-    'gpt-4-turbo-preview',
-    'gpt-4-vision-preview',
-    'gpt-4-1106-vision-preview',
-    'gpt-4-turbo',
-    'gpt-4-turbo-2024-04-09',
-    'gpt-4-32k',
-    'gpt-4-32k-0314',
-    'gpt-4-32k-0613',
-    'gpt-4o',
-    'gpt-4o-2024-05-13',
-    'gpt-4o-mini-2024-07-18'
-  ],
-
-  anthropic: [
-    'claude-3-5-sonnet-20240620',
-    'claude-3-opus-20240229',
-    'claude-3-sonnet-20240229',
-    'claude-3-haiku-20240307'
-  ],
-
-  gemini: [
-    'gemini-1.5-flash',
-    'gemini-1.5-pro',
-    'gemini-1.0-pro',
-    'gemini-pro-vision',
-    'text-embedding-004'
-  ],
-
-  groq: [
-    'llama3-70b-8192', // Meta Llama 3 70B (default one, no daily token limit and 14 400 reqs/day)
-    'llama3-8b-8192', // Meta Llama 3 8B
-    'llama-guard-3-8b', // Llama Guard 3 8B
-    'llama-3.1-8b-instant', // Llama 3.1 8B (Preview)
-    'llama-3.1-70b-versatile', // Llama 3.1 70B (Preview)
-    'gemma-7b-it', // Gemma 7B
-    'gemma2-9b-it' // Gemma 2 9B
-  ],
-
-  mistral: [
-    'ministral-3b-2410',
-    'ministral-3b-latest',
-    'ministral-8b-2410',
-    'ministral-8b-latest',
-    'open-mistral-7b',
-    'mistral-tiny',
-    'mistral-tiny-2312',
-    'open-mistral-nemo',
-    'open-mistral-nemo-2407',
-    'mistral-tiny-2407',
-    'mistral-tiny-latest',
-    'open-mixtral-8x7b',
-    'mistral-small',
-    'mistral-small-2312',
-    'open-mixtral-8x22b',
-    'open-mixtral-8x22b-2404',
-    'mistral-small-2402',
-    'mistral-small-2409',
-    'mistral-small-latest',
-    'mistral-medium-2312',
-    'mistral-medium',
-    'mistral-medium-latest',
-    'mistral-large-2402',
-    'mistral-large-2407',
-    'mistral-large-2411',
-    'mistral-large-latest',
-    'pixtral-large-2411',
-    'pixtral-large-latest',
-    'codestral-2405',
-    'codestral-latest',
-    'codestral-mamba-2407',
-    'open-codestral-mamba',
-    'codestral-mamba-latest',
-    'pixtral-12b-2409',
-    'pixtral-12b',
-    'pixtral-12b-latest',
-    'mistral-embed',
-    'mistral-moderation-2411',
-    'mistral-moderation-latest',
-  ],
-  deepseek: [
-    'deepseek-chat',
-    'deepseek-coder',
-    'deepseek-coder-v2-lite-instruct-mlx',
-    'deepseek-reasoner'
-  ]
-};
-
-const getDefaultModel = (provider: string | undefined): string => {
-  switch (provider) {
-    case 'ollama':
-      return '';
-    case 'mlx':
-      return '';
-    case 'anthropic':
-      return MODEL_LIST.anthropic[0];
-    case 'gemini':
-      return MODEL_LIST.gemini[0];
-    case 'groq':
-      return MODEL_LIST.groq[0];
-    case 'mistral':
-      return MODEL_LIST.mistral[0];
-    case 'deepseek':
-      return MODEL_LIST.deepseek[0];
-    default:
-      return MODEL_LIST.openai[0];
-  }
-};
 
 const validateConfig = (
   key: string,
@@ -282,11 +160,7 @@ export const configValidators = {
     validateConfig(
       CONFIG_KEYS.CMT_MODEL,
       typeof value === 'string',
-      `${value} is not supported yet, use:\n\n ${[
-        ...MODEL_LIST.openai,
-        ...MODEL_LIST.anthropic,
-        ...MODEL_LIST.gemini
-      ].join('\n')}`
+      `${value} must be a model id string. Run \`cmt check\` to list supported models.`
     );
     return value;
   },
@@ -701,7 +575,7 @@ export const DEFAULT_CONFIG = {
   CMT_LOCAL_PREFER_DAEMON: true,
   CMT_LOCAL_CLOUD_FALLBACK: true,
   CMT_LOCAL_FALLBACK_PROVIDER: CMT_AI_PROVIDER_ENUM.OPENAI,
-  CMT_LOCAL_FALLBACK_MODEL: 'gpt-4o-mini'
+  CMT_LOCAL_FALLBACK_MODEL: getDefaultModel('openai')
 };
 
 const initGlobalConfig = (configPath: string = defaultConfigPath) => {
@@ -920,9 +794,9 @@ const CONFIG_HELP: Record<string, { description: string; example: string; defaul
     default: 'openai'
   },
   CMT_MODEL: {
-    description: 'AI model to use',
-    example: 'gpt-4o-mini',
-    default: 'gpt-4o-mini (openai)'
+    description: 'AI model to use. Run `cmt check` for the supported catalog.',
+    example: getDefaultModel('openai'),
+    default: `${getDefaultModel('openai')} (openai)`
   },
   CMT_API_URL: {
     description: 'Custom API endpoint URL',
@@ -1086,8 +960,8 @@ const CONFIG_HELP: Record<string, { description: string; example: string; defaul
   },
   CMT_LOCAL_FALLBACK_MODEL: {
     description: 'Cloud model used when local fallback triggers',
-    example: 'gpt-4o-mini',
-    default: 'gpt-4o-mini'
+    example: getDefaultModel('openai'),
+    default: getDefaultModel('openai')
   },
   CMT_LOCAL_FALLBACK_API_KEY: {
     description: 'Optional separate API key for cloud fallback',
@@ -1116,7 +990,9 @@ const printConfigHelp = () => {
   console.log(`  ${chalk.gray('Get a config value:')}`);
   console.log(`    ${chalk.yellow('cmt config get CMT_MODEL')}\n`);
   console.log(`  ${chalk.gray('Set a config value:')}`);
-  console.log(`    ${chalk.yellow('cmt config set CMT_MODEL=gpt-4o-mini')}\n`);
+  console.log(
+    `    ${chalk.yellow(`cmt config set CMT_MODEL=${getDefaultModel('openai')}`)}\n`
+  );
   console.log(`  ${chalk.gray('Set multiple values:')}`);
   console.log(`    ${chalk.yellow('cmt config set CMT_EMOJI=true CMT_DESCRIPTION=true')}\n`);
 };
