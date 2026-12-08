@@ -66701,6 +66701,78 @@ function getI18nLocal(value) {
   return false;
 }
 
+// src/models/supportedModels.ts
+var CATALOG_PROVIDERS = [
+  "openai",
+  "anthropic",
+  "gemini",
+  "groq",
+  "mistral",
+  "deepseek"
+];
+var SUPPORTED_MODELS = {
+  openai: [
+    { id: "gpt-6.1-terra", summary: "fast default for commit messages" },
+    { id: "gpt-6.2-sol", summary: "stronger everyday coding" },
+    { id: "gpt-6.2-astra", summary: "most capable" },
+    { id: "gpt-6.1-sol", summary: "GPT-6.1, nearer flagship quality" },
+    { id: "gpt-6-luna", summary: "cheapest high-volume model" },
+    { id: "gpt-6-sol", summary: "previous GPT-6 coding model" },
+    { id: "gpt-6-astra", summary: "previous GPT-6 flagship" },
+    { id: "gpt-5.2", summary: "previous flagship, still listed" },
+    { id: "gpt-4o-mini", summary: "deprecated, shuts down 2027-01-14" },
+    { id: "gpt-4o", summary: "deprecated, shuts down 2027-01-14" }
+  ],
+  anthropic: [
+    { id: "claude-sonnet-5-5", summary: "balanced default" },
+    { id: "claude-haiku-5-5", summary: "fastest, lowest cost" },
+    { id: "claude-opus-5-5", summary: "long-running coding and knowledge work" },
+    { id: "claude-fable-5-2", summary: "hardest reasoning" }
+  ],
+  gemini: [
+    { id: "gemini-4-hydrogen", summary: "everyday default" },
+    { id: "gemini-4-neon", summary: "faster frontier model" },
+    { id: "gemini-4-carbon", summary: "strongest reasoning" },
+    { id: "gemini-3.8-flash", summary: "previous-generation flash" },
+    { id: "gemini-3.5-flash-lite", summary: "cheapest current flash-lite" }
+  ],
+  groq: [
+    { id: "openai/gpt-oss-20b", summary: "fast default" },
+    { id: "openai/gpt-oss-120b", summary: "larger open-weight model" },
+    { id: "llama-3.3-70b-versatile", summary: "enterprise Llama 3.3 70B" },
+    { id: "llama-3.1-8b-instant", summary: "enterprise Llama 3.1 8B" }
+  ],
+  mistral: [
+    { id: "mistral-small-2603", summary: "efficient default (Small 4)" },
+    { id: "mistral-small-latest", summary: "alias of Small 4" },
+    { id: "mistral-large-4-0", summary: "most capable (Large 4)" },
+    { id: "mistral-large-4", summary: "alias of Large 4" },
+    { id: "mistral-large-latest", summary: "alias of Large 4" }
+  ],
+  deepseek: [
+    { id: "deepseek-flash", summary: "default, DeepSeek-V4.1-Flash" },
+    { id: "deepseek-v4-pro", summary: "larger pro model" },
+    { id: "deepseek-v4-flash", summary: "legacy alias routed to Flash" }
+  ]
+};
+var MODEL_LIST = {
+  openai: SUPPORTED_MODELS.openai.map((model) => model.id),
+  anthropic: SUPPORTED_MODELS.anthropic.map((model) => model.id),
+  gemini: SUPPORTED_MODELS.gemini.map((model) => model.id),
+  groq: SUPPORTED_MODELS.groq.map((model) => model.id),
+  mistral: SUPPORTED_MODELS.mistral.map((model) => model.id),
+  deepseek: SUPPORTED_MODELS.deepseek.map((model) => model.id)
+};
+var isCatalogProvider = (provider) => {
+  return CATALOG_PROVIDERS.includes(provider);
+};
+var getDefaultModel = (provider) => {
+  if (provider !== void 0 && isCatalogProvider(provider)) {
+    return SUPPORTED_MODELS[provider][0].id;
+  }
+  return SUPPORTED_MODELS.openai[0].id;
+};
+
 // src/commands/config.ts
 var CONFIG_KEYS = /* @__PURE__ */ ((CONFIG_KEYS2) => {
   CONFIG_KEYS2["CMT_API_KEY"] = "CMT_API_KEY";
@@ -66742,125 +66814,6 @@ var CONFIG_KEYS = /* @__PURE__ */ ((CONFIG_KEYS2) => {
   CONFIG_KEYS2["CMT_LOCAL_FALLBACK_API_URL"] = "CMT_LOCAL_FALLBACK_API_URL";
   return CONFIG_KEYS2;
 })(CONFIG_KEYS || {});
-var MODEL_LIST = {
-  openai: [
-    "gpt-4o-mini",
-    "gpt-3.5-turbo",
-    "gpt-3.5-turbo-instruct",
-    "gpt-3.5-turbo-0613",
-    "gpt-3.5-turbo-0301",
-    "gpt-3.5-turbo-1106",
-    "gpt-3.5-turbo-0125",
-    "gpt-3.5-turbo-16k",
-    "gpt-3.5-turbo-16k-0613",
-    "gpt-3.5-turbo-16k-0301",
-    "gpt-4",
-    "gpt-4-0314",
-    "gpt-4-0613",
-    "gpt-4-1106-preview",
-    "gpt-4-0125-preview",
-    "gpt-4-turbo-preview",
-    "gpt-4-vision-preview",
-    "gpt-4-1106-vision-preview",
-    "gpt-4-turbo",
-    "gpt-4-turbo-2024-04-09",
-    "gpt-4-32k",
-    "gpt-4-32k-0314",
-    "gpt-4-32k-0613",
-    "gpt-4o",
-    "gpt-4o-2024-05-13",
-    "gpt-4o-mini-2024-07-18"
-  ],
-  anthropic: [
-    "claude-3-5-sonnet-20240620",
-    "claude-3-opus-20240229",
-    "claude-3-sonnet-20240229",
-    "claude-3-haiku-20240307"
-  ],
-  gemini: [
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
-    "gemini-1.0-pro",
-    "gemini-pro-vision",
-    "text-embedding-004"
-  ],
-  groq: [
-    "llama3-70b-8192",
-    "llama3-8b-8192",
-    "llama-guard-3-8b",
-    "llama-3.1-8b-instant",
-    "llama-3.1-70b-versatile",
-    "gemma-7b-it",
-    "gemma2-9b-it"
-  ],
-  mistral: [
-    "ministral-3b-2410",
-    "ministral-3b-latest",
-    "ministral-8b-2410",
-    "ministral-8b-latest",
-    "open-mistral-7b",
-    "mistral-tiny",
-    "mistral-tiny-2312",
-    "open-mistral-nemo",
-    "open-mistral-nemo-2407",
-    "mistral-tiny-2407",
-    "mistral-tiny-latest",
-    "open-mixtral-8x7b",
-    "mistral-small",
-    "mistral-small-2312",
-    "open-mixtral-8x22b",
-    "open-mixtral-8x22b-2404",
-    "mistral-small-2402",
-    "mistral-small-2409",
-    "mistral-small-latest",
-    "mistral-medium-2312",
-    "mistral-medium",
-    "mistral-medium-latest",
-    "mistral-large-2402",
-    "mistral-large-2407",
-    "mistral-large-2411",
-    "mistral-large-latest",
-    "pixtral-large-2411",
-    "pixtral-large-latest",
-    "codestral-2405",
-    "codestral-latest",
-    "codestral-mamba-2407",
-    "open-codestral-mamba",
-    "codestral-mamba-latest",
-    "pixtral-12b-2409",
-    "pixtral-12b",
-    "pixtral-12b-latest",
-    "mistral-embed",
-    "mistral-moderation-2411",
-    "mistral-moderation-latest"
-  ],
-  deepseek: [
-    "deepseek-chat",
-    "deepseek-coder",
-    "deepseek-coder-v2-lite-instruct-mlx",
-    "deepseek-reasoner"
-  ]
-};
-var getDefaultModel = (provider) => {
-  switch (provider) {
-    case "ollama":
-      return "";
-    case "mlx":
-      return "";
-    case "anthropic":
-      return MODEL_LIST.anthropic[0];
-    case "gemini":
-      return MODEL_LIST.gemini[0];
-    case "groq":
-      return MODEL_LIST.groq[0];
-    case "mistral":
-      return MODEL_LIST.mistral[0];
-    case "deepseek":
-      return MODEL_LIST.deepseek[0];
-    default:
-      return MODEL_LIST.openai[0];
-  }
-};
 var validateConfig = (key, condition, validationMessage) => {
   if (!condition) {
     ce(`${source_default.red("\u2716")} wrong value for ${key}: ${validationMessage}.`);
@@ -66941,13 +66894,7 @@ var configValidators = {
     validateConfig(
       "CMT_MODEL" /* CMT_MODEL */,
       typeof value === "string",
-      `${value} is not supported yet, use:
-
- ${[
-        ...MODEL_LIST.openai,
-        ...MODEL_LIST.anthropic,
-        ...MODEL_LIST.gemini
-      ].join("\n")}`
+      `${value} must be a model id string. Run \`cmt check\` to list supported models.`
     );
     return value;
   },
@@ -67258,7 +67205,7 @@ var DEFAULT_CONFIG = {
   CMT_LOCAL_PREFER_DAEMON: true,
   CMT_LOCAL_CLOUD_FALLBACK: true,
   CMT_LOCAL_FALLBACK_PROVIDER: "openai" /* OPENAI */,
-  CMT_LOCAL_FALLBACK_MODEL: "gpt-4o-mini"
+  CMT_LOCAL_FALLBACK_MODEL: getDefaultModel("openai")
 };
 var initGlobalConfig = (configPath = defaultConfigPath) => {
   (0, import_fs.writeFileSync)(configPath, (0, import_ini.stringify)(DEFAULT_CONFIG), "utf8");
@@ -67434,9 +67381,9 @@ var CONFIG_HELP = {
     default: "openai"
   },
   CMT_MODEL: {
-    description: "AI model to use",
-    example: "gpt-4o-mini",
-    default: "gpt-4o-mini (openai)"
+    description: "AI model to use. Run `cmt check` for the supported catalog.",
+    example: getDefaultModel("openai"),
+    default: `${getDefaultModel("openai")} (openai)`
   },
   CMT_API_URL: {
     description: "Custom API endpoint URL",
@@ -67595,8 +67542,8 @@ var CONFIG_HELP = {
   },
   CMT_LOCAL_FALLBACK_MODEL: {
     description: "Cloud model used when local fallback triggers",
-    example: "gpt-4o-mini",
-    default: "gpt-4o-mini"
+    example: getDefaultModel("openai"),
+    default: getDefaultModel("openai")
   },
   CMT_LOCAL_FALLBACK_API_KEY: {
     description: "Optional separate API key for cloud fallback",
@@ -67623,8 +67570,10 @@ var printConfigHelp = () => {
   console.log(`    ${source_default.yellow("cmt config get CMT_MODEL")}
 `);
   console.log(`  ${source_default.gray("Set a config value:")}`);
-  console.log(`    ${source_default.yellow("cmt config set CMT_MODEL=gpt-4o-mini")}
-`);
+  console.log(
+    `    ${source_default.yellow(`cmt config set CMT_MODEL=${getDefaultModel("openai")}`)}
+`
+  );
   console.log(`  ${source_default.gray("Set multiple values:")}`);
   console.log(`    ${source_default.yellow("cmt config set CMT_EMOJI=true CMT_DESCRIPTION=true")}
 `);
@@ -86608,16 +86557,54 @@ function isUndiciDispatcherVersionMismatchError(error) {
 }
 
 // src/engine/openAi.ts
+var NONE_REASONING_MODEL_IDS = [
+  "gpt-6.1-terra",
+  "gpt-6-sol",
+  "gpt-6-luna"
+];
+var modelUsesMaxCompletionTokens = (model) => {
+  return /^(gpt-[5-9]|gpt-\d{2,}|o\d)/.test(model);
+};
+var modelAllowsDisabledReasoning = (model) => {
+  return NONE_REASONING_MODEL_IDS.some(
+    (id) => model === id || model.startsWith(`${id}-`)
+  );
+};
+var buildOpenAiChatParams = (model, messages, maxTokensOutput) => {
+  if (!modelUsesMaxCompletionTokens(model)) {
+    return {
+      model,
+      messages,
+      temperature: 0,
+      top_p: 0.1,
+      max_tokens: maxTokensOutput
+    };
+  }
+  if (modelAllowsDisabledReasoning(model)) {
+    return {
+      model,
+      messages,
+      temperature: 0,
+      top_p: 0.1,
+      max_completion_tokens: maxTokensOutput,
+      reasoning_effort: "none"
+    };
+  }
+  return {
+    model,
+    messages,
+    max_completion_tokens: maxTokensOutput,
+    reasoning_effort: "low"
+  };
+};
 var OpenAiEngine = class {
   constructor(config6) {
     this.generateCommitMessage = async (messages) => {
-      const params = {
-        model: this.config.model,
+      const params = buildOpenAiChatParams(
+        this.config.model,
         messages,
-        temperature: 0,
-        top_p: 0.1,
-        max_tokens: this.config.maxTokensOutput
-      };
+        this.config.maxTokensOutput
+      );
       try {
         const REQUEST_TOKENS = messages.map((msg) => tokenCount(msg.content) + 4).reduce((a3, b3) => a3 + b3, 0);
         if (REQUEST_TOKENS > this.config.maxTokensInput - this.config.maxTokensOutput)
@@ -86808,7 +86795,7 @@ var createProviderEngine = (provider, engineConfig, config6) => {
 };
 var createFallbackEngine = (config6, onStatus) => {
   const fallbackProvider = config6.CMT_LOCAL_FALLBACK_PROVIDER ?? "openai" /* OPENAI */;
-  const fallbackModel = config6.CMT_LOCAL_FALLBACK_MODEL ?? "gpt-4o-mini";
+  const fallbackModel = config6.CMT_LOCAL_FALLBACK_MODEL ?? getDefaultModel("openai");
   const fallbackConfig = {
     model: fallbackModel,
     maxTokensOutput: config6.CMT_TOKENS_MAX_OUTPUT ?? 512,
@@ -86832,7 +86819,7 @@ var canUseCloudFallback = (config6) => {
 var buildLocalEngine = (config6, onStatus) => {
   const localEngine = new LocalEngine(buildEngineConfig(config6, onStatus));
   if (canUseCloudFallback(config6) === true) {
-    const fallbackModel = config6.CMT_LOCAL_FALLBACK_MODEL ?? "gpt-4o-mini";
+    const fallbackModel = config6.CMT_LOCAL_FALLBACK_MODEL ?? getDefaultModel("openai");
     return new FallbackEngine(localEngine, createFallbackEngine(config6, onStatus), {
       onStatus,
       fallbackModelLabel: fallbackModel
